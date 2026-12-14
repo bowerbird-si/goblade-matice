@@ -3,6 +3,7 @@ package matice
 import (
 	"bytes"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -294,4 +295,74 @@ func TestGenerationCommandError(t *testing.T) {
 	if out.Len() != 0 {
 		t.Fatalf("failed command wrote output: %q", out.String())
 	}
+}
+
+func TestGateRegressions(t *testing.T) {
+	t.Run("unknown-named-directive-arg", func(t *testing.T) {
+		m, err := New(Config{}).WithCatalog("en", map[string]any{"auth": map[string]string{"failed": "no"}})
+		must(t, err)
+		engine := goblade.New(BladeOption(m, false))
+		if _, err := engine.RenderString(`@translations(onyl: ['auth'])`, nil); !errors.Is(err, ErrInvalidArgument) {
+			t.Fatalf("unknown named arg: got %v, want ErrInvalidArgument", err)
+		}
+		// PHP-compatible options map still accepts unknown keys.
+		html, err := engine.RenderString(`@translations(null, {'onyl': ['auth']})`, nil)
+		if err != nil || !strings.Contains(html, `"failed":"no"`) {
+			t.Fatalf("options map with unknown key: got %q, %v", html, err)
+		}
+	})
+
+	t.Run("negative-zero-yaml-and-go", func(t *testing.T) {
+		cfg := NewConfig(t.TempDir())
+		writeTestFile(t, filepath.Join(cfg.LangDirectory, "en", "nums.yaml"), "neg: -0.0\n")
+		m, err := New(cfg).WithCatalog("fr", map[string]any{"neg": math.Copysign(0, -1), "pos": 0})
+		must(t, err)
+		all, err := m.List()
+		must(t, err)
+		got := all.JSON()
+		if !strings.Contains(got, `"nums":{"neg":-0}`) {
+			t.Fatalf("YAML -0.0 lost sign: %s", got)
+		}
+		if !strings.Contains(got, `"fr":{"neg":-0,"pos":0}`) {
+			t.Fatalf("Go -0.0 lost sign: %s", got)
+		}
+	})
+
+	t.Run("dotted-locale-filtering", func(t *testing.T) {
+		m, err := New(Config{}).WithCatalog("en.US", map[string]string{"hi": "hello"})
+		must(t, err)
+		m, err = m.WithCatalog("fr", map[string]string{"hi": "bonjour"})
+		must(t, err)
+		excepted, err := m.Translations(nil, Restrictions{Except: []string{"en.US"}})
+		must(t, err)
+		if got := excepted.JSON(); got != `{"fr":{"hi":"bonjour"}}` {
+			t.Fatalf("Except en.US = %s", got)
+		}
+		only, err := m.Translations(nil, Restrictions{Only: []string{"en.US"}})
+		must(t, err)
+		if got := only.JSON(); got != `{"en.US":{"hi":"hello"}}` {
+			t.Fatalf("Only en.US = %s", got)
+		}
+	})
+
+	t.Run("relative-parent-newconfig", func(t *testing.T) {
+		root := t.TempDir()
+		appDir := filepath.Join(root, "app")
+		sibling := filepath.Join(root, "sibling")
+		writeTestFile(t, filepath.Join(appDir, "lang", "en.json"), `{"Hello":"World"}`)
+		must(t, os.MkdirAll(sibling, 0o755))
+		t.Chdir(sibling)
+		cfg := NewConfig("../app")
+		m := New(cfg)
+		if _, err := m.List(); err != nil {
+			t.Fatalf("List: %v", err)
+		}
+		path, err := m.GenerateFile(true)
+		if err != nil {
+			t.Fatalf("GenerateFile on NewConfig(../app): %v", err)
+		}
+		if _, err := os.Stat(path); err != nil {
+			t.Fatalf("generated file missing: %v", err)
+		}
+	})
 }

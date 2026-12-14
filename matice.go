@@ -43,13 +43,20 @@ var (
 
 // Config corresponds to PHP's config/matice.php. Use NewConfig for defaults.
 type Config struct {
-	LangDirectory                      string
-	JSONPaths                          []string
-	OutputRoot                         string
-	GenerateTranslationsPath           string
+	// LangDirectory is the root directory containing locale folders and JSON/YAML files.
+	LangDirectory string
+	// JSONPaths lists additional directories scanned for top-level locale JSON/YAML files.
+	JSONPaths []string
+	// OutputRoot is the directory confining generated translation file writes and cache reads.
+	OutputRoot string
+	// GenerateTranslationsPath is the destination file written by GenerateFile and read as cache.
+	GenerateTranslationsPath string
+	// UseGeneratedTranslationsFileInProd enables serving the cached file when production mode is active.
 	UseGeneratedTranslationsFileInProd bool
-	Only                               []string
-	Except                             []string
+	// Only restricts exported namespaces to the listed locale or group paths.
+	Only []string
+	// Except excludes the listed locale or group paths from exported translations.
+	Except []string
 }
 
 // NewConfig supplies PHP's default lang and generated-file paths under base.
@@ -69,12 +76,18 @@ func NewConfig(base string) Config {
 // GenerateOptions describes PHP's generate flags. The zero value emits inline
 // HTML. Use JavaScript for standalone JS and omit its export with NoExport.
 type GenerateOptions struct {
-	Locales      []string
+	// Locales restricts output to the named locales (plus the fallback locale). Nil selects all locales.
+	Locales []string
+	// Restrictions applies per-call Only and Except namespace filters.
 	Restrictions Restrictions
-	JavaScript   bool
-	UseCache     bool
-	NoExport     bool
-	Nonce        string
+	// JavaScript emits standalone JavaScript instead of an inline HTML <script> tag.
+	JavaScript bool
+	// UseCache serves the generated translations file when unfiltered HTML is requested.
+	UseCache bool
+	// NoExport omits the trailing ES module export statement in JavaScript mode.
+	NoExport bool
+	// Nonce sets the Content-Security-Policy nonce attribute on the emitted <script> tag.
+	Nonce string
 }
 
 // ParseLocales parses PHP's comma-separated locale argument, for example
@@ -166,7 +179,7 @@ func (m Matice) WithCatalog(locale string, catalog any) (Matice, error) {
 	if len(data) > remaining {
 		return m, ErrInputTooLarge
 	}
-	if _, err := parseJSON(data, maxJSONDepth); err != nil {
+	if _, err := parseJSONWithNegativeZero(data, maxJSONDepth, true); err != nil {
 		return m, err
 	}
 	m.catalogs = maps.Clone(m.catalogs)

@@ -187,7 +187,7 @@ func yamlValue(node *yaml.Node, depth int) (any, error) {
 				if data, err := json.Marshal(value); err == nil {
 					d := json.NewDecoder(bytes.NewReader(data))
 					d.UseNumber()
-					return jsonValue(d, depth, false)
+					return jsonValue(d, depth, node.ShortTag() == "!!float")
 				}
 			}
 		}

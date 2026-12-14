@@ -131,7 +131,7 @@ func (c fixtureCase) setup(t *testing.T) (Matice, string, string) {
 		if c.Tree == "symlink" {
 			for _, name := range []string{"fr", "link"} {
 				if err := os.Symlink("real", filepath.Join(base, "lang", name)); err != nil {
-					t.Skipf("symlinks unavailable: %v", err)
+					t.Fatalf("create symlink fixture %q: %v", name, err)
 				}
 			}
 		}
@@ -183,7 +183,7 @@ func (c fixtureCase) replay(t *testing.T, group string) map[string]any {
 		if n, ok := value.(float64); ok {
 			value = int64(n)
 		}
-		must(t, setOption(&opts, name, value))
+		must(t, setOption(&opts, name, value, false))
 	}
 	var out any
 	switch group {

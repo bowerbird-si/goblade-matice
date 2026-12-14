@@ -163,7 +163,7 @@ id = "command.matice-generate"
 upstream = "matice:generate (TranslationsGeneratorCommand)"
 status = "diverged"
 core = true
-tests = ["conformance_test.go::TestPHPConformance/command/default", "conformance_test.go::TestPHPConformance/command/overwrites-existing-file", "laravel/package_test.go::TestArtisanGenerate"]
+tests = ["conformance_test.go::TestPHPConformance/command/default", "conformance_test.go::TestPHPConformance/command/overwrites-existing-file", "laravel/package_test.go::TestArtisanGenerate", "laravel/package_test.go::TestArtisanGenerateFailures"]
 reason = "The generated header names the Go command, and output is written by a confined atomic replace."
 
 [[ability]]

@@ -35,7 +35,16 @@ func (m Matice) output() (*os.Root, string, error) {
 	if base == "" || target == "" {
 		return nil, "", errors.New("configure the output root and generated file path")
 	}
-	for part := range strings.FieldsFuncSeq(target, func(r rune) bool { return r == '/' || r == rune(filepath.Separator) }) {
+	// Reject explicit parent traversals below the configured output root while
+	// allowing a relative OutputRoot such as "../app" produced by NewConfig.
+	suffix := target
+	cleanBase := filepath.Clean(base)
+	if trimmed, ok := strings.CutPrefix(target, cleanBase+string(filepath.Separator)); ok {
+		suffix = trimmed
+	} else if trimmed, ok := strings.CutPrefix(filepath.ToSlash(target), filepath.ToSlash(cleanBase)+"/"); ok {
+		suffix = trimmed
+	}
+	for part := range strings.FieldsFuncSeq(suffix, func(r rune) bool { return r == '/' || r == rune(filepath.Separator) }) {
 		if part == ".." {
 			return nil, "", errors.New("generated file path contains a parent component")
 		}

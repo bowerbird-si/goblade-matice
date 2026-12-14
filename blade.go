@@ -53,7 +53,7 @@ func directiveOptions(ctx *goblade.DirectiveContext) (GenerateOptions, error) {
 	for i, arg := range ctx.Args {
 		switch {
 		case arg.Label != "":
-			if err := setOption(&opts, arg.Label, arg.Value); err != nil {
+			if err := setOption(&opts, arg.Label, arg.Value, true); err != nil {
 				return opts, err
 			}
 		case i == 0:
@@ -98,7 +98,7 @@ func directiveMap(ctx *goblade.DirectiveContext, i int, opts *GenerateOptions) e
 		}
 		for _, entry := range entries {
 			key, _ := entry.Key.(string)
-			if err := setOption(opts, key, entry.Value); err != nil {
+			if err := setOption(opts, key, entry.Value, false); err != nil {
 				return err
 			}
 		}
@@ -111,7 +111,7 @@ func directiveMap(ctx *goblade.DirectiveContext, i int, opts *GenerateOptions) e
 		}
 		it := v.MapRange()
 		for it.Next() {
-			if err := setOption(opts, it.Key().String(), it.Value().Interface()); err != nil {
+			if err := setOption(opts, it.Key().String(), it.Value().Interface(), false); err != nil {
 				return err
 			}
 		}
@@ -123,7 +123,7 @@ func directiveMap(ctx *goblade.DirectiveContext, i int, opts *GenerateOptions) e
 	return fmt.Errorf("%w: second argument must be an options map", ErrInvalidArgument)
 }
 
-func setOption(opts *GenerateOptions, key string, value any) error {
+func setOption(opts *GenerateOptions, key string, value any, strict bool) error {
 	switch key {
 	case "only", "except":
 		dest := &opts.Restrictions.Only
@@ -158,6 +158,9 @@ func setOption(opts *GenerateOptions, key string, value any) error {
 		}
 		opts.Nonce = nonce
 	default:
+		if strict {
+			return fmt.Errorf("%w: unknown argument %q", ErrInvalidArgument, key)
+		}
 		opts.Restrictions.other = true
 	}
 	return nil

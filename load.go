@@ -55,7 +55,7 @@ func (l *loader) load(cfg Config, catalogs map[string][]byte) (*array, error) {
 			return nil, ErrInputTooLarge
 		}
 		l.bytesLeft -= int64(len(data))
-		group, err := parseJSON(data, maxJSONDepth)
+		group, err := parseJSONWithNegativeZero(data, maxJSONDepth, true)
 		if err != nil {
 			return nil, fmt.Errorf("catalogue %q: %w", locale, err)
 		}

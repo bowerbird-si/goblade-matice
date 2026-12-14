@@ -8,7 +8,9 @@ import (
 // Restrictions represents PHP's per-call only and except options. A nil
 // slice inherits the config, while []string{} clears that filter.
 type Restrictions struct {
-	Only   []string
+	// Only limits exported translations to the named locales or namespaces.
+	Only []string
+	// Except removes the named locales or namespaces from exported translations.
 	Except []string
 	other  bool
 }
@@ -20,6 +22,13 @@ func restrict(tree *array, locales, only, except []string) (*array, error) {
 		original := tree
 		tree = newArray()
 		for _, name := range names {
+			if value, exact := original.values[name]; exact && !strings.Contains(name, "/") {
+				if err := checkKey(name); err != nil {
+					return nil, err
+				}
+				tree.set(name, value)
+				continue
+			}
 			direct, path := address(name)
 			if len(path) > maxFolderDepth {
 				return nil, fmt.Errorf("%w: %q", ErrDepth, name)
@@ -37,6 +46,10 @@ func restrict(tree *array, locales, only, except []string) (*array, error) {
 		}
 	}
 	for _, name := range resolve(tree, locales, except) {
+		if _, exact := tree.values[name]; exact && !strings.Contains(name, "/") {
+			forgetPath(tree, []string{name})
+			continue
+		}
 		direct, path := address(name)
 		if _, exact := tree.values[direct]; direct != "" && exact {
 			path = []string{direct}
@@ -53,6 +66,10 @@ func resolve(tree *array, locales, names []string) []string {
 	}
 	for _, name := range names {
 		name = strings.ReplaceAll(strings.Trim(name, "/\\"), "\\", "/")
+		if tree.values[name] != nil {
+			resolved = append(resolved, name)
+			continue
+		}
 		if locale, path, qualified := strings.Cut(name, "/"); qualified && tree.values[locale] != nil {
 			resolved = append(resolved, locale+"/"+withoutSuffix(path))
 			continue

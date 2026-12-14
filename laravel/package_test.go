@@ -67,6 +67,39 @@ func TestArtisanGenerate(t *testing.T) {
 	assertExport(t, cfg.GenerateTranslationsPath, true)
 }
 
+func TestArtisanGenerateFailures(t *testing.T) {
+	t.Run("missing-lang-dir", func(t *testing.T) {
+		cfg := matice.NewConfig(t.TempDir())
+		client := laraveltest.New(t, framework.Options{
+			Packages: []framework.Package{maticelaravel.Package(&cfg, blade.WithFS(views))},
+		})
+		client.Command("matice:generate").AssertFailed()
+	})
+
+	t.Run("invalid-catalog", func(t *testing.T) {
+		cfg := matice.NewConfig(t.TempDir())
+		if err := os.MkdirAll(cfg.LangDirectory, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(cfg.LangDirectory, "en.json"), []byte(`{broken`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		client := laraveltest.New(t, framework.Options{
+			Packages: []framework.Package{maticelaravel.Package(&cfg, blade.WithFS(views))},
+		})
+		client.Command("matice:generate").AssertFailed()
+	})
+
+	t.Run("outside-output-root", func(t *testing.T) {
+		cfg := prepareLang(t)
+		cfg.GenerateTranslationsPath = filepath.Join(t.TempDir(), "escape.js")
+		client := laraveltest.New(t, framework.Options{
+			Packages: []framework.Package{maticelaravel.Package(&cfg, blade.WithFS(views))},
+		})
+		client.Command("matice:generate").AssertFailed()
+	})
+}
+
 func TestBladeOption(t *testing.T) {
 	m := matice.New(prepareLang(t)).WithLocale("fr")
 	client := laraveltest.New(t, framework.Options{
