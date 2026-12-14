@@ -17,224 +17,279 @@ source = "github.com/bowerbird-si/oxblade-matice@c060e0ce84bb8bbd8fc70f112c90521
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
-# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
-# row's status and tests for this port; the ids stay the owner's.
+# Ability IDs follow the PHP fixture owner.
 
 [[ability]]
 id = "directive.translations"
 upstream = "@translations directive (Blade::directive in MaticeServiceProvider::boot)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/no-arguments", "conformance_test.go::TestPHPConformance/directive/empty-parentheses", "conformance_test.go::TestPHPConformance/directive/surrounded-by-html"]
 
 [[ability]]
 id = "directive.locales"
 upstream = "@translations with no argument, null, a string or an array of locales"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/null", "conformance_test.go::TestPHPConformance/directive/string-locales-with-space", "conformance_test.go::TestPHPConformance/directive/array-locales-multiline", "conformance_test.go::TestPHPConformance/directive/dynamic-locale"]
 
 [[ability]]
 id = "directive.options"
 upstream = "@translations($locales, ['only' => …, 'except' => …])"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/options-both", "conformance_test.go::TestPHPConformance/directive/options-labeled", "conformance_test.go::TestPHPConformance/directive/options-from-view-data"]
 
 [[ability]]
 id = "directive.generated-file-in-prod"
 upstream = "@translations uses the generated file in production and generates it when missing"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/production-cold-cache", "conformance_test.go::TestPHPConformance/directive/diff-production-cold-cache-compile-only", "conformance_test.go::TestPHPConformance/directive/diff-production-cold-cache-request-locale", "conformance_test.go::TestPHPConformance/directive/diff-production-warm-cache-explicit-locales"]
+reason = "The first production render creates the shared file with the application locale. Rendering uses the request locale and bypasses the file for explicit locale selections."
 
 [[ability]]
 id = "generator.generate"
 upstream = "BladeTranslationsGenerator::generate($locales, $wrapInHtml, $useCache, $hasExport, $options)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/generate/default", "conformance_test.go::TestPHPConformance/generate/js-only", "conformance_test.go::TestPHPConformance/generate/js-only-no-export"]
 
 [[ability]]
 id = "generator.generate-from-blade"
 upstream = "BladeTranslationsGenerator::generateFromBlade($useCache, $locales, $options)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/options-only", "conformance_test.go::TestPHPConformance/directive/app-locale-fr"]
 
 [[ability]]
 id = "generator.cached-file"
 upstream = "generate() with $useCache: reading the generated file"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/generate/cache-hit-no-export-file", "conformance_test.go::TestPHPConformance/generate/diff-foreign-cache-file", "conformance_test.go::TestPHPConformance/generate/diff-cache-explicit-restrictions", "conformance_test.go::TestPHPConformance/generate/diff-cached-file-removes-export-marker"]
+reason = "Read the file as data, rebuild the script, and remove only the trailing export. Invalid and oversized cache files fall back to inline output. Explicit selections bypass the shared file."
 
 [[ability]]
 id = "generator.translations"
 upstream = "BladeTranslationsGenerator::translations($locales, $options)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/all-locales", "conformance_test.go::TestPHPConformance/translations/order-follows-request", "conformance_test.go::TestPHPConformance/translations/fallback-not-added"]
 
 [[ability]]
 id = "generator.locales"
 upstream = "generate() normalises the locales and adds the fallback locale"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/generate/locales-list-fallback-first", "conformance_test.go::TestPHPConformance/generate/locales-list-with-fallback", "conformance_test.go::TestPHPConformance/generate/locales-string-numeric-duplicates"]
 
 [[ability]]
 id = "generator.js-object"
 upstream = "makeMaticeJSObject: the Matice object with json_encode"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/generate/js-test-object", "conformance_test.go::TestPHPConformance/generate/diff-fallback-locale-with-quote", "conformance_test.go::TestPHPConformance/generate/diff-script-openers-js", "security_test.go::TestScriptBoundaries"]
+reason = "Locale literals and script openers are escaped for HTML safety. Embedded export markers remain part of translation values."
 
 [[ability]]
 id = "generator.html"
 upstream = "makeMaticeHtml: the comments and <script id=\"matice-translations\">"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/generate/shapes-html", "conformance_test.go::TestPHPConformance/generate/diff-script-openers-html", "security_test.go::TestScriptBoundaries"]
 
 [[ability]]
 id = "helpers.make-folder-files-tree"
 upstream = "Helpers::makeFolderFilesTree and Helpers::readLocaleFolder"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/tree-shop", "conformance_test.go::TestPHPConformance/translations/tree-quirks", "conformance_test.go::TestPHPConformance/translations/diff-tree-symlinks", "security_test.go::TestPathConfinement"]
+reason = "Reads are confined, symlinks below configured roots are rejected, and bytes, entries and folder depth are bounded."
 
 [[ability]]
 id = "helpers.tree-php-files"
 upstream = "readLocaleFolder merges lang/<locale>/<group>.php through require"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/php-group-files-as-json", "conformance_test.go::TestPHPConformance/translations/diff-php-file-same-stem-as-folder", "security_test.go::TestYAMLAndGoCatalogs"]
+reason = "Use JSON, YAML or structured Go catalogues. PHP group scripts are inert and their filenames still participate in stem ordering."
 
 [[ability]]
 id = "helpers.json-paths"
 upstream = "Helpers::getJsonPaths: Lang::getLoader()->jsonPaths()"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/translations/json-paths-two-in-order", "conformance_test.go::TestPHPConformance/translations/json-paths-duplicated", "conformance_test.go::TestPHPConformance/translations/json-paths-missing-skipped"]
+reason = "Additional paths are supplied through Config.JSONPaths in place of asking the PHP loader."
 
 [[ability]]
 id = "helpers.apply-translation-restrictions"
 upstream = "Helpers::applyTranslationRestrictions with config('matice.only') and config('matice.except')"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/config-only-and-except", "conformance_test.go::TestPHPConformance/translations/diff-options-only-proto", "security_test.go::TestLimitsAndReservedKeys"]
+reason = "The only filter rejects reserved prototype keys and paths deeper than 64 segments."
 
 [[ability]]
 id = "helpers.resolve-namespaces"
 upstream = "Helpers::resolveNamespaces and Helpers::namespaceToDotPath"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/config-except-backslashes", "conformance_test.go::TestPHPConformance/translations/diff-except-qualified-namespace", "conformance_test.go::TestPHPConformance/translations/diff-only-qualified-namespace"]
+reason = "Slash-qualified namespaces keep the locale distinct from the group path, even when the locale name contains a dot."
 
 [[ability]]
 id = "provider.make-folder-files-tree"
 upstream = "MaticeServiceProvider::makeFolderFilesTree (public static)"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["security_test.go::TestYAMLAndGoCatalogs"]
+reason = "The generator exposes the tree through Matice.List in place of a PHP provider static method."
 
 [[ability]]
 id = "translator.list"
 upstream = "Translator::macro('list')"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["security_test.go::TestYAMLAndGoCatalogs"]
+reason = "Matice.List replaces the PHP translator macro."
 
 [[ability]]
 id = "command.matice-generate"
 upstream = "matice:generate (TranslationsGeneratorCommand)"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/command/default", "conformance_test.go::TestPHPConformance/command/overwrites-existing-file", "laravel/package_test.go::TestArtisanGenerate"]
+reason = "The generated header names the Go command, and output is written by a confined atomic replace."
 
 [[ability]]
 id = "command.no-export"
 upstream = "matice:generate --no-export"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/command/no-export", "laravel/package_test.go::TestArtisanGenerate"]
 
 [[ability]]
 id = "config.lang_directory"
 upstream = "config('matice.lang_directory'), default lang_path()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/missing-lang-directory", "conformance_test.go::TestPHPConformance/translations/custom-lang-directory-missing", "laravel/package_test.go::TestLaravelPackageAndRequestLocale"]
 
 [[ability]]
 id = "config.use_generated_translations_file_in_prod"
 upstream = "config('matice.use_generated_translations_file_in_prod'), default true"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/directive/production-cache-off-in-config", "conformance_test.go::TestPHPConformance/directive/local-ignores-cache-file", "conformance_test.go::TestPHPConformance/directive/production-warm-cache"]
 
 [[ability]]
 id = "config.generate_translations_path"
 upstream = "config('matice.generate_translations_path'), default resource_path('assets/js/matice_translations.js')"
-status = "planned"
+status = "diverged"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/command/custom-path", "security_test.go::TestPathConfinement"]
+reason = "An overridden file path must stay below OutputRoot and may not traverse symlinks."
 
 [[ability]]
 id = "config.only"
 upstream = "config('matice.only'), default []"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/config-only-group", "conformance_test.go::TestPHPConformance/translations/options-only-empty-overrides-config"]
 
 [[ability]]
 id = "config.except"
 upstream = "config('matice.except'), default []"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/config-except-group", "conformance_test.go::TestPHPConformance/translations/options-except-null-overrides-config"]
 
 [[ability]]
 id = "config.publish"
 upstream = "vendor:publish --tag=config for config/matice.php"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["laravel/package_test.go::TestArtisanGenerate"]
+reason = "Use typed Go configuration during explicit application registration."
 
 [[ability]]
 id = "provider.register-boot"
 upstream = "MaticeServiceProvider::register and ::boot: config merge, command, directive, macro"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravel/package_test.go::TestLaravelPackageAndRequestLocale", "laravel/package_test.go::TestBladeOption", "laravel/package_test.go::TestArtisanGenerate"]
 
 [[ability]]
 id = "provider.discovery"
 upstream = "Composer extra.laravel providers and aliases"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["laravel/package_test.go::TestLaravelPackageAndRequestLocale"]
+reason = "Register the package explicitly in the Laravel for Go options."
 
 [[ability]]
 id = "container.matice"
 upstream = "Container singleton 'matice'"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["laravel/package_test.go::TestLaravelPackageAndRequestLocale"]
+reason = "The registrar exposes the generator by its Go type through framework.ServicesOf."
 
 [[ability]]
 id = "facade.matice"
 upstream = "Facades\\Matice and the 'Matice' alias"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/generate/default", "conformance_test.go::TestPHPConformance/translations/one-locale", "security_test.go::TestYAMLAndGoCatalogs"]
+reason = "Invoke the generator methods directly in Go in place of PHP facade aliases."
 
 [[ability]]
 id = "exceptions.locale-not-found"
 upstream = "LocaleTranslationsFileOrDirNotFoundException"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/missing-first-locale", "conformance_test.go::TestPHPConformance/generate/locales-missing", "conformance_test.go::TestPHPConformance/directive/unknown-locale"]
 
 [[ability]]
 id = "errors.typed"
 upstream = "Exceptions and abort(400) for a cache without HTML"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/generate/cache-without-html-aborts", "security_test.go::TestGenerationCommandError", "security_test.go::TestLimitsAndReservedKeys"]
+reason = "Go returns sentinel errors, including ErrCacheWithoutHTML for the PHP HTTP abort."
 
 [[ability]]
 id = "tree.value-rules"
 upstream = "json_decode, array_merge and json_encode semantics of the tree"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestPHPConformance/translations/values-shapes", "conformance_test.go::TestPHPConformance/translations/values-unicode", "conformance_test.go::TestPHPConformance/translations/diff-negative-zero-integer"]
 
 [[ability]]
 id = "tree.reserved-and-range"
 upstream = "Any JSON value PHP can decode"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/translations/diff-inf-number", "conformance_test.go::TestPHPConformance/translations/diff-proto-key-nested", "conformance_test.go::TestPHPConformance/translations/diff-deep-nesting"]
+reason = "Reject prototype keys, non-finite numbers, invalid UTF-8 and catalogue nesting over 128 levels."
 
 [[ability]]
 id = "js.exports"
 upstream = "npm package matice: trans, __, transChoice, setLocale, getLocale, locales, MaticeLocalizationConfig, TranslationOptions"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/generate/js-test-object"]
+reason = "The upstream npm package supplies the named exports. Go emits the expected Matice object used by that package."
 
 [[ability]]
 id = "js.browser-bundle"
 upstream = "npm package matice: dist/matice.min.js loaded with a script tag"
-status = "planned"
+status = "diverged"
 core = false
+tests = ["conformance_test.go::TestPHPConformance/generate/js-test-object", "conformance_test.go::TestPHPConformance/generate/js-only-no-export"]
+reason = "The Go module supplies the Matice data file. Import the translation helper from the upstream npm package with a bundler."

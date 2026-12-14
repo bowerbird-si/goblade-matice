@@ -1,11 +1,42 @@
 # Getting started
 
-This page shows how to add goblade-matice to a project and where to go from there.
-
-Add the module:
+Install goblade-matice and render a GoBlade view containing one English translation. Use Go 1.27 or later and GoBlade v0.8.
 
 ```sh
 go get github.com/bowerbird-si/goblade-matice
 ```
 
-Then follow the quick start in the [README](https://github.com/bowerbird-si/goblade-matice#quick-start).
+Save this as `main.go` and run `go run .`.
+
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/bowerbird-si/goblade"
+	"github.com/bowerbird-si/goblade-matice"
+)
+
+func main() {
+	m, err := matice.New(matice.Config{}).WithCatalog("en", map[string]string{
+		"Welcome": "Welcome!",
+	})
+	if err != nil {
+		panic(err)
+	}
+	blade := goblade.New(matice.BladeOption(m, false))
+	page, err := blade.RenderString("@translations", nil)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(strings.Contains(page, `"Welcome":"Welcome!"`))
+}
+```
+
+This prints `true`. For an application with a `lang` directory, start with
+`matice.New(matice.NewConfig("."))`. The loader finds the translations on each render in development.
+
+To register the directive in a framework application, use the [Laravel for Go adapter](laravel.md).
+See [JavaScript](javascript.md) to use the generated object.
