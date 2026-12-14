@@ -3,6 +3,7 @@ package matice
 import (
 	"bytes"
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -365,4 +366,47 @@ func TestGateRegressions(t *testing.T) {
 			t.Fatalf("generated file missing: %v", err)
 		}
 	})
+}
+
+func TestModuleZipFilePaths(t *testing.T) {
+	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if path == ".git" {
+			return filepath.SkipDir
+		}
+		if path == "." {
+			return nil
+		}
+		rel := filepath.ToSlash(path)
+		if !utf8.ValidString(rel) {
+			t.Errorf("non-UTF-8 path in module tree: %q", rel)
+			return nil
+		}
+		for elem := range strings.SplitSeq(rel, "/") {
+			if elem == "" || elem == "." || elem == ".." || strings.HasSuffix(elem, ".") || strings.HasPrefix(elem, "~") {
+				t.Errorf("invalid Go module zip path element %q in %q", elem, rel)
+				return nil
+			}
+			for i := 0; i < len(elem); i++ {
+				b := elem[i]
+				if b < 0x80 && !isModulePathChar(b) {
+					t.Errorf("invalid Go module zip character %q in %q", b, rel)
+					return nil
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk module tree: %v", err)
+	}
+}
+
+func isModulePathChar(b byte) bool {
+	if b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' {
+		return true
+	}
+	return strings.IndexByte("!#$%&()+,-.;=@[]^_`{}~ ", b) >= 0
 }

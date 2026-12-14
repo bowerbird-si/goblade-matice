@@ -2,6 +2,13 @@
 
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- Create the `trailing.dot.` conformance fixture at test time instead of committing a path element ending in `.`, which Go module zips reject (`v0.1.0` is retracted in `go.mod`).
+- Add `TestModuleZipFilePaths` to verify all committed paths satisfy Go module zip path rules.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

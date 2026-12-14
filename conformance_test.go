@@ -135,6 +135,11 @@ func (c fixtureCase) setup(t *testing.T) (Matice, string, string) {
 				}
 			}
 		}
+		if c.Tree == "quirks" {
+			// Go module zips reject committed path elements ending in '.'; create
+			// the trailing-dot quirk fixture inside the temporary test directory.
+			must(t, os.WriteFile(filepath.Join(base, "lang", "en", "trailing.dot."), []byte("{}\n"), 0o600))
+		}
 	}
 	cfg := NewConfig(base)
 	if c.LangIsFile {

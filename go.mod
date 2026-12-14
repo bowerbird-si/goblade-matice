@@ -4,6 +4,8 @@ go 1.27
 
 toolchain go1.27.5
 
+retract v0.1.0 // Module zip rejected committed testdata path with a trailing dot.
+
 require (
 	github.com/bowerbird-si/goblade v0.8.0
 	go.laravel.com v0.3.0

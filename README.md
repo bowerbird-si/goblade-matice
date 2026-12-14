@@ -79,7 +79,7 @@ See the [guide](https://github.com/bowerbird-si/goblade-matice/blob/main/docs/in
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-15 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+16 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
