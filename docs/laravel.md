@@ -3,7 +3,7 @@
 Register Matice as a Laravel for Go package to install the GoBlade directive, its typed generator service and the matice:generate command.
 
 In the application bootstrap, add `maticelaravel.Package(nil, blade.WithFS(views))` to
-`framework.Options.Packages`. The adapter imports shown below use Laravel for Go v0.3.0.
+`framework.Options.Packages`. The adapter imports shown below use Laravel for Go v0.4.0.
 `views` is the application's Blade filesystem rooted at `resources/blade`.
 
 ```go

@@ -7,14 +7,14 @@ toolchain go1.27.5
 retract v0.1.0 // Module zip rejected committed testdata path with a trailing dot.
 
 require (
-	github.com/bowerbird-si/goblade v0.8.0
-	go.laravel.com v0.3.0
+	github.com/bowerbird-si/goblade v0.9.0
+	go.laravel.com v0.4.0
 	go.yaml.in/yaml/v3 v3.0.5
 	golang.org/x/net v0.64.0
 )
 
 require (
-	github.com/bowerbird-si/laravel-go-format v0.2.0 // indirect
+	github.com/bowerbird-si/laravel-go-format v0.3.0 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dlclark/regexp2 v1.11.5 // indirect

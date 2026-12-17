@@ -1,6 +1,6 @@
 # Getting started
 
-Install goblade-matice and render a GoBlade view containing one English translation. Use Go 1.27 or later and GoBlade v0.8.
+Install goblade-matice and render a GoBlade view containing one English translation. Use Go 1.27 or later and GoBlade v0.9.
 
 ```sh
 go get github.com/bowerbird-si/goblade-matice
